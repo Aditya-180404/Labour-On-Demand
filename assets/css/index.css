@@ -37,9 +37,10 @@
     }
 }
 
-/* Hero Section with Animated Gradient */
+/* Hero Section */
 .hero-section {
-    min-height: 100vh;
+    min-height: calc(100vh - 64px);
+    padding: 5rem 0;
     position: relative;
     overflow: hidden;
     background: linear-gradient(-45deg, #667eea 0%, #764ba2 25%, #f093fb 50%, #4facfe 75%, #00f2fe 100%);
@@ -111,20 +112,19 @@
 }
 
 .hero-section h1 {
-    text-shadow: 0 4px 20px rgba(0, 0, 0, 0.3);
+    text-shadow: 0 4px 24px rgba(0, 0, 0, 0.22);
     font-weight: 700;
     letter-spacing: -1px;
 }
 
 .hero-section .lead {
-    text-shadow: 0 2px 10px rgba(0, 0, 0, 0.2);
-    font-weight: 300;
+    font-weight: 400;
 }
 
 /* Typing Animation Container */
 .typing-text {
     display: inline-block;
-    border-right: 3px solid rgba(255, 255, 255, 0.8);
+    border-right: 3px solid currentColor;
     padding-right: 5px;
     animation: blink 0.7s step-end infinite;
 }
@@ -138,16 +138,22 @@
 /* Search Box Enhancement */
 .search-box {
     max-width: 600px;
-    backdrop-filter: blur(10px);
-    background: rgba(255, 255, 255, 0.95) !important;
-    border: 1px solid rgba(255, 255, 255, 0.3);
-    box-shadow: 0 8px 32px rgba(0, 0, 0, 0.1);
+    backdrop-filter: blur(14px);
+    background: rgba(255, 255, 255, 0.92) !important;
+    border: 1px solid rgba(15, 23, 42, 0.08) !important;
+    box-shadow: 0 12px 32px rgba(15, 23, 42, 0.1);
     transition: all 0.3s ease;
+}
+
+[data-bs-theme="dark"] .search-box {
+    background: rgba(15, 23, 42, 0.78) !important;
+    border: 1px solid rgba(255, 255, 255, 0.12) !important;
+    box-shadow: 0 12px 32px rgba(0, 0, 0, 0.35);
 }
 
 .search-box:hover {
     transform: translateY(-2px);
-    box-shadow: 0 12px 40px rgba(0, 0, 0, 0.15);
+    box-shadow: 0 16px 40px rgba(0, 0, 0, 0.18);
 }
 
 .search-box input {
@@ -155,15 +161,15 @@
 }
 
 .search-box button {
-    background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+    background: linear-gradient(135deg, #3b82f6 0%, #6366f1 100%);
     border: none;
     font-weight: 600;
     transition: all 0.3s ease;
 }
 
 .search-box button:hover {
-    transform: scale(1.05);
-    box-shadow: 0 4px 15px rgba(102, 126, 234, 0.4);
+    transform: scale(1.04);
+    box-shadow: 0 4px 15px rgba(59, 130, 246, 0.4);
 }
 
 /* Category Cards with Hover Effects */
@@ -172,6 +178,11 @@
     cursor: pointer;
     background: rgba(255, 255, 255, 0.95);
     backdrop-filter: blur(10px);
+}
+
+[data-bs-theme="dark"] .category-card {
+    background: rgba(30, 41, 59, 0.85);
+    border: 1px solid rgba(255, 255, 255, 0.08) !important;
 }
 
 .category-card:hover {
@@ -197,10 +208,20 @@
     transition: all 0.3s ease;
 }
 
+[data-bs-theme="dark"] .step-card {
+    background: rgba(30, 41, 59, 0.7);
+    border: 1px solid rgba(255, 255, 255, 0.08);
+}
+
 .step-card:hover {
     transform: translateY(-5px);
     background: rgba(255, 255, 255, 0.9);
     box-shadow: 0 10px 30px rgba(0, 0, 0, 0.1);
+}
+
+[data-bs-theme="dark"] .step-card:hover {
+    background: rgba(30, 41, 59, 0.95);
+    box-shadow: 0 10px 30px rgba(0, 0, 0, 0.3);
 }
 
 .step-icon {

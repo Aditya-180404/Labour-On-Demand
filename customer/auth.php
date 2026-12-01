@@ -118,10 +118,12 @@ if ($_SERVER["REQUEST_METHOD"] == "POST") {
                 $u = $_SESSION['reg_data'];
                 $stmt = $pdo->prepare("INSERT INTO users (name, email, password, phone, pin_code, address_details, user_uid) VALUES (?, ?, ?, ?, ?, ?, ?)");
                 if ($stmt->execute([$u['name'], $u['email'], $u['password'], $u['phone'], $u['pin_code'], $u['address_details'], $u['user_uid']])) {
+                    session_regenerate_id(true);
                     $_SESSION['user_id'] = $pdo->lastInsertId();
                     $_SESSION['user_name'] = $u['name'];
                     $_SESSION['user_email'] = $u['email'];
-                    unset($_SESSION['reg_data'], $_SESSION['reg_otp']);
+                    rotateCSRF();
+                    unset($_SESSION['reg_data'], $_SESSION['reg_otp'], $_SESSION['reg_otp_expiry']);
                     header("Location: ../index.php");
                     exit;
                 }
@@ -184,6 +186,7 @@ if ($_SERVER["REQUEST_METHOD"] == "POST") {
                 } elseif ($row['otp'] === $otp) {
                     $mode = 'forgot'; $sub_mode = 'reset';
                     $success = "Code verified. Please set your new password.";
+                    $_SESSION['forgot_verified'] = true;
                     // Clear OTP after successful verification to prevent reuse
                     $pdo->prepare("UPDATE users SET otp = NULL WHERE email = ?")->execute([$email]);
                 } else {
@@ -197,14 +200,17 @@ if ($_SERVER["REQUEST_METHOD"] == "POST") {
         elseif ($action === 'forgot_reset') {
             $pass = $_POST['password'];
             $conf = $_POST['confirm_password'];
-            if ($pass !== $conf) {
+            if (empty($_SESSION['forgot_email']) || empty($_SESSION['forgot_verified'])) {
+                $error = "OTP verification required. Please restart password reset.";
+                $mode = 'forgot'; $sub_mode = 'init';
+            } elseif ($pass !== $conf) {
                 $error = "Passwords do not match."; $mode = 'forgot'; $sub_mode = 'reset';
             } elseif (strlen($pass) < 8) {
                 $error = "Password too short."; $mode = 'forgot'; $sub_mode = 'reset';
             } else {
                 $hashed = password_hash($pass, PASSWORD_DEFAULT);
                 $pdo->prepare("UPDATE users SET password = ?, otp = NULL, otp_expires_at = NULL WHERE email = ?")->execute([$hashed, $_SESSION['forgot_email']]);
-                unset($_SESSION['forgot_email']);
+                unset($_SESSION['forgot_email'], $_SESSION['forgot_verified']);
                 $success = "Password changed! Please login with your new password.";
                 $mode = 'login';
                 $sub_mode = 'init';

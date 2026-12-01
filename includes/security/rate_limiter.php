@@ -39,7 +39,8 @@ function applyRateLimiting($pdo) {
     $block_duration = 300;
     
     // Distinguish between Page requests (PHP) and potential static hits through PHP
-    $is_html = (strpos($_SERVER['REQUEST_URI'], '.php') !== false || substr($_SERVER['REQUEST_URI'], -1) === '/');
+    $request_uri = $_SERVER['REQUEST_URI'] ?? '';
+    $is_html = (strpos($request_uri, '.php') !== false || substr($request_uri, -1) === '/');
     if ($is_html) $limit = 15; // Tighter limit for HTML pages
     
     $sync_threshold = 10;

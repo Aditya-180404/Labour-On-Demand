@@ -21,9 +21,13 @@ define('SESSION_IDLE_TIMEOUT', 1800); // 30 minutes
 define('OTP_EXPIRY_SECONDS', 120); // 2 minutes
 
 // 6. Secrets
-define('OTP_SECRET_KEY', defined('OTP_SECRET_KEY') ? OTP_SECRET_KEY : 'otp_secret_key'); // REFACTOR: Now loaded via .env if available
+if (!defined('OTP_SECRET_KEY')) {
+    define('OTP_SECRET_KEY', 'otp_secret_key'); // REFACTOR: Now loaded via .env if available
+}
 // New security constants
-define('RECAPTCHA_SECRET', defined('RECAPTCHA_SECRET') ? RECAPTCHA_SECRET : '6LfUczssAAAAAPQLRU7UJMb13pF2iQloXLkQ3K85'); // Production Secret Key
+if (!defined('RECAPTCHA_SECRET')) {
+    define('RECAPTCHA_SECRET', '6LfUczssAAAAAPQLRU7UJMb13pF2iQloXLkQ3K85'); // Production Secret Key
+}
 define('ALLOWED_DEBUG_IPS', ['127.0.0.1', '::1']); // IPs allowed to use debug_security flag
 // Initialize randomized honeypot field name in session if not set
 if (empty($_SESSION['honeypot_field_name'])) {

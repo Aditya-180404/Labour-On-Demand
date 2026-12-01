@@ -115,40 +115,47 @@ if (isset($_SESSION['user_id'])) {
 </footer>
 
 <script>
-document.getElementById('feedbackForm').addEventListener('submit', function(e) {
-    e.preventDefault();
-    const form = this;
-    const status = document.getElementById('feedbackStatus');
-    const submitBtn = form.querySelector('button[type="submit"]');
-    
-    submitBtn.disabled = true;
-    submitBtn.innerHTML = '<i class="fas fa-spinner fa-spin me-2"></i>Sending...';
-    
-    const formData = new FormData(form);
-    formData.append('g-recaptcha-response', grecaptcha.getResponse());
-    
-    fetch('<?php echo $base_path; ?>process_feedback.php', {
-        method: 'POST',
-        body: formData
-    })
-    .then(response => response.json())
-    .then(data => {
-        if(data.status === 'success') {
-            status.innerHTML = '<span class="text-success"><i class="fas fa-check-circle me-1"></i> ' + data.message + '</span>';
-            form.reset();
-        } else {
-            status.innerHTML = '<span class="text-danger"><i class="fas fa-exclamation-circle me-1"></i> ' + data.message + '</span>';
+const feedbackForm = document.getElementById('feedbackForm');
+if (feedbackForm) {
+    feedbackForm.addEventListener('submit', function(e) {
+        e.preventDefault();
+        const form = this;
+        const status = document.getElementById('feedbackStatus');
+        const submitBtn = form.querySelector('button[type="submit"]');
+        let succeeded = false;
+        
+        submitBtn.disabled = true;
+        submitBtn.innerHTML = '<i class="fas fa-spinner fa-spin me-2"></i>Sending...';
+        
+        const formData = new FormData(form);
+        if (typeof grecaptcha !== 'undefined') {
+            formData.append('g-recaptcha-response', grecaptcha.getResponse());
         }
-    })
-    .catch(error => {
-        status.innerHTML = '<span class="text-danger"><i class="fas fa-exclamation-circle me-1"></i> Error submitting feedback.</span>';
-    })
-    .finally(() => {
-        submitBtn.disabled = false;
-        submitBtn.innerHTML = '<i class="fas fa-paper-plane me-2"></i>Send Feedback';
-        setTimeout(() => { if(status.innerHTML.includes('Success')) status.innerHTML = ''; }, 5000);
+        
+        fetch('<?php echo $base_path; ?>process_feedback.php', {
+            method: 'POST',
+            body: formData
+        })
+        .then(response => response.json())
+        .then(data => {
+            if(data.status === 'success') {
+                succeeded = true;
+                status.innerHTML = '<span class="text-success"><i class="fas fa-check-circle me-1"></i> ' + data.message + '</span>';
+                form.reset();
+            } else {
+                status.innerHTML = '<span class="text-danger"><i class="fas fa-exclamation-circle me-1"></i> ' + data.message + '</span>';
+            }
+        })
+        .catch(error => {
+            status.innerHTML = '<span class="text-danger"><i class="fas fa-exclamation-circle me-1"></i> Error submitting feedback.</span>';
+        })
+        .finally(() => {
+            submitBtn.disabled = false;
+            submitBtn.innerHTML = '<i class="fas fa-paper-plane me-2"></i>Send Feedback';
+            setTimeout(() => { if(succeeded) status.innerHTML = ''; }, 5000);
+        });
     });
-});
+}
 </script>
 
 <?php include __DIR__ . '/lightbox.php'; ?>

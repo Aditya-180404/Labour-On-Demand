@@ -30,7 +30,7 @@ if (!$worker) {
 $rating_stmt = $pdo->prepare("SELECT AVG(rating) as avg_rating, COUNT(*) as total_reviews FROM reviews WHERE worker_id = ?");
 $rating_stmt->execute([$worker_id]);
 $rating_summary = $rating_stmt->fetch();
-$avg_rating = round($rating_summary['avg_rating'], 1);
+$avg_rating = round((float)($rating_summary['avg_rating'] ?? 0), 1);
 $total_reviews = $rating_summary['total_reviews'];
 
 // Fetch Detailed Reviews

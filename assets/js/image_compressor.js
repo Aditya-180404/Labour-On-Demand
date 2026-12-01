@@ -43,6 +43,7 @@ const ImageCompressor = {
                     ctx.drawImage(img, 0, 0, width, height);
 
                     canvas.toBlob((blob) => {
+                        if (!blob) return resolve(file);
                         const compressedFile = new File([blob], file.name, {
                             type: 'image/jpeg',
                             lastModified: Date.now()

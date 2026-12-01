@@ -14,8 +14,9 @@ CREATE TABLE IF NOT EXISTS `users` (
     `address_details` TEXT,
     `location` VARCHAR(100),
     `profile_image` VARCHAR(255) DEFAULT 'default.png',
-    `otp` VARCHAR(6) DEFAULT NULL,
+    `otp` VARCHAR(255) DEFAULT NULL,
     `otp_expires_at` DATETIME DEFAULT NULL,
+    `mfa_enabled` TINYINT(1) DEFAULT 0,
     `profile_image_public_id` VARCHAR(255) DEFAULT NULL,
     `user_uid` VARCHAR(10) UNIQUE DEFAULT NULL,
     `created_at` TIMESTAMP DEFAULT CURRENT_TIMESTAMP
@@ -42,6 +43,7 @@ CREATE TABLE IF NOT EXISTS `workers` (
     `latitude` DECIMAL(10, 8),
     `longitude` DECIMAL(11, 8),
     `is_available` BOOLEAN DEFAULT 1,
+    `mfa_enabled` TINYINT(1) DEFAULT 0,
     `status` ENUM('pending', 'approved', 'rejected') DEFAULT 'pending',
     `pin_code` TEXT COMMENT 'Comma-separated PIN codes (e.g., 110001,110002,110003)',
     `address` TEXT,
@@ -56,8 +58,10 @@ CREATE TABLE IF NOT EXISTS `workers` (
     `pending_signature_photo` VARCHAR(255) DEFAULT NULL,
     `previous_work_images` TEXT DEFAULT NULL,
     `working_location` VARCHAR(100),
-    `otp` VARCHAR(6) DEFAULT NULL,
+    `otp` VARCHAR(255) DEFAULT NULL,
     `otp_expires_at` DATETIME DEFAULT NULL,
+    `avg_rating` DECIMAL(3, 2) DEFAULT 0.00,
+    `total_reviews` INT DEFAULT 0,
     `profile_image_public_id` VARCHAR(255) DEFAULT NULL,
     `aadhar_photo_public_id` VARCHAR(255) DEFAULT NULL,
     `pan_photo_public_id` VARCHAR(255) DEFAULT NULL,
@@ -87,6 +91,9 @@ CREATE TABLE IF NOT EXISTS `bookings` (
     `completion_time` DATETIME,
     `booking_latitude` DECIMAL(10, 8),
     `booking_longitude` DECIMAL(11, 8),
+    `worker_shared_lat` DECIMAL(10, 8) DEFAULT NULL,
+    `worker_shared_lng` DECIMAL(11, 8) DEFAULT NULL,
+    `worker_shared_at` DATETIME DEFAULT NULL,
     `work_proof_images` TEXT DEFAULT NULL,
     `work_done_public_ids` TEXT DEFAULT NULL,
     `completion_otp` VARCHAR(6) DEFAULT NULL,
@@ -192,3 +199,11 @@ CREATE TABLE IF NOT EXISTS `security_incidents` (
     `user_agent` TEXT,
     `created_at` TIMESTAMP DEFAULT CURRENT_TIMESTAMP
 );
+
+-- Indexes for scalability
+CREATE INDEX `idx_status_rating` ON `workers`(`status`, `avg_rating`);
+CREATE INDEX `idx_category` ON `workers`(`service_category_id`);
+CREATE INDEX `idx_worker_booking` ON `bookings`(`worker_id`, `service_date`, `service_time`);
+CREATE INDEX `idx_user_booking` ON `bookings`(`user_id`, `status`);
+CREATE INDEX `idx_worker_pin` ON `workers`(`pin_code`(6));
+CREATE INDEX `idx_jobs_status` ON `jobs`(`status`);

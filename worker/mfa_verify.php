@@ -24,7 +24,7 @@ if ($_SERVER["REQUEST_METHOD"] == "POST") {
                 $error = "MFA code has expired. Please log in again.";
             } else {
                 $expected_hash = $_SESSION['mfa_worker_otp'];
-                $entered_hash = hash_hmac('sha256', (string)$entered_otp, 'otp_secret_key');
+                $entered_hash = hash_hmac('sha256', (string)$entered_otp, OTP_SECRET_KEY);
 
                 if (hash_equals($expected_hash, $entered_hash)) {
                     // MFA Success!

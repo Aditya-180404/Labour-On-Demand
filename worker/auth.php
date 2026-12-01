@@ -55,6 +55,7 @@ if ($_SERVER["REQUEST_METHOD"] == "POST") {
                             session_regenerate_id(true);
                             $_SESSION['worker_id'] = $worker['id'];
                             $_SESSION['worker_name'] = $worker['name'];
+                            $_SESSION['worker_email'] = $email;
                             rotateCSRF(); // Security Enhancement
                             header("Location: dashboard.php");
                             exit;
@@ -237,6 +238,7 @@ if ($_SERVER["REQUEST_METHOD"] == "POST") {
                  } elseif ($row['otp'] === $otp) {
                      $mode='forgot'; $sub_mode='reset';
                      $success = "Code verified. Set new password.";
+                     $_SESSION['w_forgot_verified'] = true;
                      $pdo->prepare("UPDATE workers SET otp = NULL WHERE email = ?")->execute([$email]);
                  } else {
                      incrementLoginAttempts($pdo);
@@ -247,12 +249,15 @@ if ($_SERVER["REQUEST_METHOD"] == "POST") {
         elseif ($action === 'forgot_reset') {
             $pass = $_POST['password'];
             $conf = $_POST['confirm_password'];
-            if($pass !== $conf) { $error="Passwords mismatch."; $mode='forgot'; $sub_mode='reset'; }
+            if (empty($_SESSION['w_forgot_email']) || empty($_SESSION['w_forgot_verified'])) {
+                $error = "OTP verification required. Please restart password reset.";
+                $mode = 'forgot'; $sub_mode = 'init';
+            } elseif($pass !== $conf) { $error="Passwords mismatch."; $mode='forgot'; $sub_mode='reset'; }
             elseif(strlen($pass) < 8) { $error="Weak password."; $mode='forgot'; $sub_mode='reset'; }
             else {
                 $h = password_hash($pass, PASSWORD_DEFAULT);
                 $pdo->prepare("UPDATE workers SET password = ?, otp = NULL, otp_expires_at = NULL WHERE email = ?")->execute([$h, $_SESSION['w_forgot_email']]);
-                unset($_SESSION['w_forgot_email']);
+                unset($_SESSION['w_forgot_email'], $_SESSION['w_forgot_verified']);
                 $success="Password reset successful! Please login."; $mode='login'; $sub_mode='init';
             }
         }

@@ -144,10 +144,13 @@ function canonicalizeRequest(string $data): string {
  * Multi-Language Malicious Pattern Detection
  */
 function detectMaliciousInput(string $input): bool {
-    // Load centralized malicious patterns
-    require_once __DIR__ . '/../../config/malicious_patterns.php';
-    global $malicious_patterns;
-    $patterns = $malicious_patterns;
+    // Load centralized malicious patterns once into static scope
+    static $patterns = null;
+    if ($patterns === null) {
+        $malicious_patterns = [];
+        require __DIR__ . '/../../config/malicious_patterns.php';
+        $patterns = is_array($malicious_patterns) ? $malicious_patterns : [];
+    }
 
     foreach ($patterns as $pattern) {
         if (preg_match($pattern, $input)) return true;
@@ -156,7 +159,7 @@ function detectMaliciousInput(string $input): bool {
 }
 
 // 5. Advanced Encoded Attack Detection
-$current_page = basename($_SERVER['SCRIPT_NAME']);
+$current_page = basename($_SERVER['SCRIPT_NAME'] ?? '');
 $high_risk_pages = [
     'login.php', 'register.php', 'mfa_verify.php', 'forgot_password.php', 
     'edit_profile.php', 'upload_portfolio.php', 'my_jobs.php', 

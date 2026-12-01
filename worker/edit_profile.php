@@ -3,11 +3,6 @@ require_once '../includes/security.php';
 require_once '../config/db.php';
 require_once '../includes/cloudinary_helper.php';
 
-// DEBUGGING: Enable Error Reporting
-ini_set('display_errors', 1);
-ini_set('display_startup_errors', 1);
-error_reporting(E_ALL);
-
 // Check Worker Login
 if (!isset($_SESSION['worker_id'])) {
     header("Location: login.php");

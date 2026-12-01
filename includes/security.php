@@ -97,7 +97,7 @@ applyRateLimiting($pdo);
 // Skip for POST requests, AJAX, and already verified sessions
 $is_ajax = (!empty($_SERVER['HTTP_X_REQUESTED_WITH']) && strtolower($_SERVER['HTTP_X_REQUESTED_WITH']) == 'xmlhttprequest');
 $is_post = ($_SERVER['REQUEST_METHOD'] === 'POST');
-$is_media = preg_match('/\.(jpg|jpeg|png|gif|webp|css|js|ico|svg|pdf)$/i', $_SERVER['REQUEST_URI']);
+$is_media = preg_match('/\.(jpg|jpeg|png|gif|webp|css|js|ico|svg|pdf)$/i', $_SERVER['REQUEST_URI'] ?? '');
 
 if (!$is_media && !isset($_SESSION['js_verified'])) {
     // Handle solve attempt

@@ -96,10 +96,11 @@ function triggerAsyncWorker() {
                 (isset($_SERVER['HTTP_X_FORWARDED_PROTO']) && $_SERVER['HTTP_X_FORWARDED_PROTO'] === 'https');
 
     $scheme = $is_https ? 'ssl://' : '';
-    $port = $is_https ? 443 : 80;
+    $connect_host = explode(':', $host)[0];
+    $port = $is_https ? 443 : (int)($_SERVER['SERVER_PORT'] ?? 80);
     
     // Attempt to open socket with very short timeout
-    $fp = @fsockopen($scheme . $host, $port, $errno, $errstr, 0.5);
+    $fp = @fsockopen($scheme . $connect_host, $port, $errno, $errstr, 0.5);
     
     if ($fp) {
         // Build the full request path with security key

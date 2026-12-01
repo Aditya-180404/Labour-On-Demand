@@ -70,12 +70,10 @@ if (isset($_SESSION['worker_id'])) {
                 <?php else: ?>
                     <p class="small opacity-75 mb-3 text-white-50">Your input helps us improve the platform for all workers.</p>
                     <form id="workerFeedbackForm" class="row g-2">
-                        <input type="hidden" name="csrf_token" value="<?php echo $_SESSION['csrf_token']; ?>">
+                        <?php echo csrf_input(); ?>
                         <input type="hidden" name="sender_type" value="worker">
                         <!-- Honeypot Field -->
-                        <div style="display: none;">
-                            <input type="text" name="middle_name" tabindex="-1" autocomplete="off">
-                        </div>
+                        <?php renderHoneypot(); ?>
                         <div class="col-6">
                             <input type="text" name="name" class="form-control form-control-sm border-0 bg-white bg-opacity-10 text-white" placeholder="Name" value="<?php echo htmlspecialchars($pre_name); ?>" required>
                         </div>
@@ -115,40 +113,45 @@ if (isset($_SESSION['worker_id'])) {
 </footer>
 
 <script>
-document.getElementById('workerFeedbackForm').addEventListener('submit', function(e) {
-    e.preventDefault();
-    const form = this;
-    const status = document.getElementById('workerFeedbackStatus');
-    const submitBtn = form.querySelector('button[type="submit"]');
-    
-    submitBtn.disabled = true;
-    submitBtn.innerHTML = '<i class="fas fa-spinner fa-spin me-2"></i>Processing...';
-    
-    const formData = new FormData(form);
-    formData.append('g-recaptcha-response', grecaptcha.getResponse());
-    
-    fetch('<?php echo $base_path; ?>process_feedback.php', {
-        method: 'POST',
-        body: formData
-    })
-    .then(response => response.json())
-    .then(data => {
-        if(data.status === 'success') {
-            status.innerHTML = '<span class="text-success fw-bold"><i class="fas fa-check-circle me-1"></i> Sent successfully!</span>';
-            form.reset();
-        } else {
-            status.innerHTML = '<span class="text-danger fw-bold"><i class="fas fa-exclamation-circle me-1"></i> ' + data.message + '</span>';
+const workerFeedbackForm = document.getElementById('workerFeedbackForm');
+if (workerFeedbackForm) {
+    workerFeedbackForm.addEventListener('submit', function(e) {
+        e.preventDefault();
+        const form = this;
+        const status = document.getElementById('workerFeedbackStatus');
+        const submitBtn = form.querySelector('button[type="submit"]');
+        
+        submitBtn.disabled = true;
+        submitBtn.innerHTML = '<i class="fas fa-spinner fa-spin me-2"></i>Processing...';
+        
+        const formData = new FormData(form);
+        if (typeof grecaptcha !== 'undefined') {
+            formData.append('g-recaptcha-response', grecaptcha.getResponse());
         }
-    })
-    .catch(error => {
-        status.innerHTML = '<span class="text-danger fw-bold"><i class="fas fa-exclamation-circle me-1"></i> Connection error.</span>';
-    })
-    .finally(() => {
-        submitBtn.disabled = false;
-        submitBtn.innerHTML = '<i class="fas fa-paper-plane me-2"></i>Send Feedback';
-        setTimeout(() => { status.innerHTML = ''; }, 5000);
+        
+        fetch('<?php echo $base_path; ?>process_feedback.php', {
+            method: 'POST',
+            body: formData
+        })
+        .then(response => response.json())
+        .then(data => {
+            if(data.status === 'success') {
+                status.innerHTML = '<span class="text-success fw-bold"><i class="fas fa-check-circle me-1"></i> Sent successfully!</span>';
+                form.reset();
+            } else {
+                status.innerHTML = '<span class="text-danger fw-bold"><i class="fas fa-exclamation-circle me-1"></i> ' + data.message + '</span>';
+            }
+        })
+        .catch(error => {
+            status.innerHTML = '<span class="text-danger fw-bold"><i class="fas fa-exclamation-circle me-1"></i> Connection error.</span>';
+        })
+        .finally(() => {
+            submitBtn.disabled = false;
+            submitBtn.innerHTML = '<i class="fas fa-paper-plane me-2"></i>Send Feedback';
+            setTimeout(() => { status.innerHTML = ''; }, 5000);
+        });
     });
-});
+}
 </script>
 
 <?php include __DIR__ . '/lightbox.php'; ?>

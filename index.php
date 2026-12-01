@@ -16,86 +16,125 @@ require_once 'config/db.php';
     <style>
         /* Theme Variables */
         :root {
-            --hero-bg: #ffffff;
-            --hero-text: #1e293b;
-            --orbit-circle-stroke: rgba(0, 0, 0, 0.08);
-            --network-line-stroke: rgba(0, 0, 0, 0.15);
+            --hero-bg: #f8fafc;
+            --hero-text: #0f172a;
+            --hero-subtext: #475569;
+            --orbit-circle-stroke: rgba(37, 99, 235, 0.14);
+            --network-line-stroke: rgba(245, 158, 11, 0.16);
+            --hero-grid-dot: rgba(15, 23, 42, 0.07);
             --icon-bg: #ffffff;
             --icon-stroke-primary: #334155;
             --icon-stroke-accent: #f59e0b;
         }
 
         [data-bs-theme="dark"] {
-            --hero-bg: #0a0e27;
-            --hero-text: #ffffff;
-            --orbit-circle-stroke: rgba(255, 140, 0, 0.15);
-            --network-line-stroke: rgba(255, 140, 0, 0.2);
-            --icon-bg: #1a1f3a;
+            --hero-bg: #070b1e;
+            --hero-text: #f8fafc;
+            --hero-subtext: #94a3b8;
+            --orbit-circle-stroke: rgba(245, 158, 11, 0.14);
+            --network-line-stroke: rgba(99, 102, 241, 0.18);
+            --hero-grid-dot: rgba(148, 163, 184, 0.08);
+            --icon-bg: #0f172a;
             --icon-stroke-primary: #f8fafc;
         }
 
-        /* Override Hero Background - Theme Aware */
+        /* Hero Background - Layered Theme Aware */
         .hero-section {
             background-color: var(--hero-bg) !important;
-            background-image: none !important; /* Disable index.css gradient */
+            background-image:
+                radial-gradient(circle at 18% 22%, rgba(59, 130, 246, 0.16), transparent 45%),
+                radial-gradient(circle at 82% 78%, rgba(245, 158, 11, 0.13), transparent 45%),
+                radial-gradient(circle at 50% 50%, rgba(99, 102, 241, 0.08), transparent 60%) !important;
             color: var(--hero-text) !important;
             position: relative;
             overflow: hidden;
             transition: background-color 0.3s ease, color 0.3s ease;
         }
 
+        [data-bs-theme="light"] .hero-section {
+            background-image:
+                radial-gradient(circle at 18% 22%, rgba(59, 130, 246, 0.12), transparent 45%),
+                radial-gradient(circle at 82% 78%, rgba(245, 158, 11, 0.12), transparent 45%),
+                radial-gradient(circle at 50% 50%, rgba(14, 165, 233, 0.06), transparent 60%) !important;
+        }
+
+        .hero-section .lead {
+            color: var(--hero-subtext);
+        }
+
         /* SVG Overlay Styles */
         .hero-bg-svg {
             position: absolute;
-            top: 0;
-            left: 0;
+            inset: 0;
             width: 100%;
             height: 100%;
             z-index: 0;
             pointer-events: none;
         }
+
+        /* Soft center halo so text stays crisp over background geometry */
+        .hero-center-halo {
+            position: absolute;
+            top: 50%;
+            left: 50%;
+            width: min(760px, 92vw);
+            height: 360px;
+            transform: translate(-50%, -50%);
+            background: radial-gradient(ellipse at center, var(--hero-bg) 35%, transparent 75%);
+            opacity: 0.9;
+            z-index: 1;
+            pointer-events: none;
+        }
         
         /* Themed SVG Elements */
-        .hero-bg-rect { fill: var(--hero-bg); transition: fill 0.3s ease; }
-        .orbit-circle { stroke: var(--orbit-circle-stroke) !important; transition: stroke 0.3s ease; }
+        .orbit-circle {
+            stroke: var(--orbit-circle-stroke) !important;
+            transition: stroke 0.3s ease;
+            transform-box: fill-box;
+            transform-origin: center;
+            animation: rotateOrbit 90s linear infinite;
+        }
+        .orbit-circle-reverse {
+            animation-direction: reverse;
+            animation-duration: 120s;
+        }
         .network-line { stroke: var(--network-line-stroke) !important; transition: stroke 0.3s ease; }
         .icon-bg { fill: var(--icon-bg); transition: fill 0.3s ease; }
-        .central-path { stroke: var(--icon-stroke-accent) !important; }
+        .hero-grid-dot { fill: var(--hero-grid-dot); }
         
         /* Specific overrides for light mode visibility */
         [data-bs-theme="light"] .hero-section .text-white {
-            color: #1e293b !important;
+            color: #0f172a !important;
         }
         [data-bs-theme="light"] .search-box {
-            box-shadow: 0 10px 30px rgba(0,0,0,0.1);
+            box-shadow: 0 12px 35px rgba(15, 23, 42, 0.08);
             border: 1px solid #e2e8f0;
         }
 
         /* Animation Keyframes */
-        @keyframes pulse { 0%, 100% { r: 3; opacity: 1; } 50% { r: 5; opacity: 0.4; } }
-        .pulse-node { animation: pulse 3s ease-in-out infinite; }
-        .node-1 { animation-delay: 0s; } .node-2 { animation-delay: 0.5s; } .node-3 { animation-delay: 1s; } .node-4 { animation-delay: 1.5s; }
+        @keyframes pulse { 0%, 100% { r: 3.5; opacity: 0.9; } 50% { r: 6; opacity: 0.35; } }
+        .pulse-node { animation: pulse 3.5s ease-in-out infinite; }
+        .node-1 { animation-delay: 0s; } .node-2 { animation-delay: 0.8s; } .node-3 { animation-delay: 1.6s; } .node-4 { animation-delay: 2.4s; }
 
-        @keyframes shimmer { 0%, 100% { opacity: 0.3; } 50% { opacity: 1; } }
-        
-        @keyframes dataFlow { 0% { stroke-dashoffset: 40; } 100% { stroke-dashoffset: 0; } }
-        .data-flow { stroke-dasharray: 4 4; animation: dataFlow 3s linear infinite; }
-        .flow-1 { animation-delay: 0s; } .flow-2 { animation-delay: 1s; }
-
-        @keyframes orbit { 0% { transform: rotate(0deg) translateX(120px) rotate(0deg); } 100% { transform: rotate(360deg) translateX(120px) rotate(-360deg); } }
-        .orbit-icon { animation: orbit 25s linear infinite; } 
-        .icon-user { animation-delay: 0s; } .icon-worker { animation-delay: -6.25s; } 
-        .icon-location { animation-delay: -12.5s; } .icon-tools { animation-delay: -18.75s; }
-
-        @keyframes cloudFloat { 0%, 100% { transform: translate(300px, 200px) translateY(0); } 50% { transform: translate(300px, 200px) translateY(-8px); } }
-        .central-cloud { animation: cloudFloat 5s ease-in-out infinite; }
+        @keyframes orbitWide {
+            0% { transform: rotate(0deg) translateX(320px) rotate(0deg); }
+            100% { transform: rotate(360deg) translateX(320px) rotate(-360deg); }
+        }
+        .orbit-icon {
+            opacity: 0.65;
+            animation: orbitWide 42s linear infinite;
+        }
+        .icon-user { animation-delay: 0s; }
+        .icon-worker { animation-delay: -10.5s; }
+        .icon-location { animation-delay: -21s; }
+        .icon-tools { animation-delay: -31.5s; }
 
         @keyframes rotateOrbit { 0% { transform: rotate(0deg); } 100% { transform: rotate(360deg); } }
-        .orbit-circle { transform-origin: center; animation: rotateOrbit 80s linear infinite; }
         
-        /* Ensure content is above SVG */
+        /* Ensure content is above SVG & halo */
         .hero-section .container { z-index: 2; position: relative; }
     </style>
+</head>
 <body>
     
 
@@ -105,78 +144,86 @@ require_once 'config/db.php';
     ?>
 
     <header class="hero-section text-center d-flex align-items-center justify-content-center">
-        <!-- SVG Animation Background (Theme Aware) -->
-        <svg viewBox="-150 -100 900 600" preserveAspectRatio="xMidYMid slice" xmlns="http://www.w3.org/2000/svg" class="hero-bg-svg">
-            <rect x="-150" y="-100" width="100%" height="100%" class="hero-bg-rect"/>
-            
-            <!-- Network Sphere Background -->
-            <g class="network-sphere">
-                <!-- Concentric Circles -->
-                <circle cx="300" cy="200" r="120" fill="none" class="orbit-circle" stroke-width="1"/>
-                <circle cx="300" cy="200" r="90" fill="none" class="orbit-circle" stroke-width="1"/>
-                <circle cx="300" cy="200" r="180" fill="none" class="orbit-circle" stroke-width="1"/>
-                
-                <!-- Network Lines -->
-                <line x1="100" y1="50" x2="300" y2="200" class="network-line line-1" stroke-width="1"/>
-                <line x1="500" y1="50" x2="300" y2="200" class="network-line line-2" stroke-width="1"/>
-                <line x1="100" y1="350" x2="300" y2="200" class="network-line line-3" stroke-width="1"/>
-                <line x1="500" y1="350" x2="300" y2="200" class="network-line line-4" stroke-width="1"/>
-                
-                <!-- Pulsing Nodes (Brand Color) -->
-                <circle cx="100" cy="50" r="3" fill="#f59e0b" class="pulse-node node-1"/>
-                <circle cx="500" cy="50" r="3" fill="#f59e0b" class="pulse-node node-2"/>
-                <circle cx="100" cy="350" r="3" fill="#f59e0b" class="pulse-node node-3"/>
-                <circle cx="500" cy="350" r="3" fill="#f59e0b" class="pulse-node node-4"/>
-            </g>
-            
-            <!-- Central Icon: House -->
-            <g class="central-cloud" transform="translate(300, 200)">
-                <path d="M -25,0 L 0,-25 L 25,0 L 25,25 L -25,25 Z" 
-                      fill="none" class="central-path" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"/>
-                <path d="M -8,25 L -8,12 L 8,12 L 8,25" fill="none" class="central-path" stroke-width="2"/>
-                <path d="M 15,-15 L 15,-20 L 20,-20" fill="none" class="central-path" stroke-width="2"/>
-            </g>
-            
-            <!-- Orbiting Icons -->
-            <!-- User Icon -->
-            <g class="orbit-icon icon-user" transform-origin="300 200">
-                <circle cx="300" cy="80" r="14" class="icon-bg" stroke="#f59e0b" stroke-width="1.5"/>
-                <circle cx="300" cy="76" r="4" fill="#f59e0b"/>
-                <path d="M 294,86 Q 300,90 306,86" fill="none" stroke="#f59e0b" stroke-width="1.5"/>
-            </g>
-            
-            <!-- Worker Icon: Helmet -->
-            <g class="orbit-icon icon-worker" transform-origin="300 200">
-                <circle cx="420" cy="200" r="14" class="icon-bg" stroke="#f59e0b" stroke-width="1.5"/>
-                <path d="M 412,202 Q 412,194 420,194 Q 428,194 428,202 L 430,202 L 410,202 L 412,202 Z" fill="#f59e0b"/>
-            </g>
-            
-            <!-- Location Icon -->
-            <g class="orbit-icon icon-location" transform-origin="300 200">
-                <circle cx="300" cy="320" r="14" class="icon-bg" stroke="#f59e0b" stroke-width="1.5"/>
-                <path d="M 300,312 Q 296,312 296,316 Q 296,320 300,326 Q 304,320 304,316 Q 304,312 300,312" fill="none" stroke="#f59e0b" stroke-width="1.5"/>
-                <circle cx="300" cy="316" r="1.5" fill="#f59e0b"/>
-            </g>
-            
-            <!-- Tools Icon -->
-            <g class="orbit-icon icon-tools" transform-origin="300 200">
-                <circle cx="180" cy="200" r="14" class="icon-bg" stroke="#f59e0b" stroke-width="1.5"/>
-                <path d="M 176,198 L 180,194 L 184,198 M 180,194 L 180,208" fill="none" stroke="#f59e0b" stroke-width="1.5"/>
-            </g>
-            
-            <!-- Data Flow Particles -->
-            <circle r="2" fill="#f59e0b" class="particle particle-1">
-                <animateMotion dur="4s" repeatCount="indefinite"><mpath href="#path1"/></animateMotion>
-            </circle>
-            <circle r="2" fill="#f59e0b" class="particle particle-2">
-                <animateMotion dur="5s" repeatCount="indefinite"><mpath href="#path2"/></animateMotion>
-            </circle>
-            
+        <!-- SVG Animation Background (Theme Aware, Framed Around Center Text) -->
+        <svg viewBox="0 0 1200 700" preserveAspectRatio="xMidYMid slice" xmlns="http://www.w3.org/2000/svg" class="hero-bg-svg">
             <defs>
-                <path id="path1" d="M 200,120 Q 250,160 300,200"/>
-                <path id="path2" d="M 400,120 Q 350,160 300,200"/>
+                <pattern id="heroDotGrid" width="32" height="32" patternUnits="userSpaceOnUse">
+                    <circle cx="2" cy="2" r="1.2" class="hero-grid-dot"/>
+                </pattern>
+                <path id="path1" d="M 160,120 Q 380,220 600,350"/>
+                <path id="path2" d="M 1040,120 Q 820,220 600,350"/>
+                <path id="path3" d="M 160,580 Q 380,470 600,350"/>
+                <path id="path4" d="M 1040,580 Q 820,470 600,350"/>
             </defs>
+
+            <!-- Subtle Ambient Dot Matrix -->
+            <rect width="1200" height="700" fill="url(#heroDotGrid)"/>
+
+            <!-- Outer Network Sphere Framing Content -->
+            <g class="network-sphere">
+                <circle cx="600" cy="350" r="245" fill="none" class="orbit-circle" stroke-width="1" stroke-dasharray="6 10"/>
+                <circle cx="600" cy="350" r="320" fill="none" class="orbit-circle orbit-circle-reverse" stroke-width="1"/>
+                <circle cx="600" cy="350" r="420" fill="none" class="orbit-circle" stroke-width="1" stroke-dasharray="2 14"/>
+
+                <!-- Curved Network Links -->
+                <use href="#path1" fill="none" class="network-line" stroke-width="1.2"/>
+                <use href="#path2" fill="none" class="network-line" stroke-width="1.2"/>
+                <use href="#path3" fill="none" class="network-line" stroke-width="1.2"/>
+                <use href="#path4" fill="none" class="network-line" stroke-width="1.2"/>
+
+                <!-- Peripheral Pulsing Nodes -->
+                <circle cx="160" cy="120" r="4" fill="#f59e0b" class="pulse-node node-1"/>
+                <circle cx="1040" cy="120" r="4" fill="#3b82f6" class="pulse-node node-2"/>
+                <circle cx="160" cy="580" r="4" fill="#3b82f6" class="pulse-node node-3"/>
+                <circle cx="1040" cy="580" r="4" fill="#f59e0b" class="pulse-node node-4"/>
+            </g>
+
+            <!-- Orbiting Service Badges on Outer Ring (r=320 around 600,350) -->
+            <g transform="translate(600, 350)">
+                <!-- User Badge -->
+                <g class="orbit-icon icon-user">
+                    <circle cx="0" cy="0" r="17" class="icon-bg" stroke="#f59e0b" stroke-width="1.4" stroke-opacity="0.7"/>
+                    <circle cx="0" cy="-3.5" r="3.5" fill="#f59e0b" fill-opacity="0.85"/>
+                    <path d="M -5.5,6 Q 0,1.5 5.5,6" fill="none" stroke="#f59e0b" stroke-width="1.4" stroke-linecap="round"/>
+                </g>
+
+                <!-- Worker Helmet Badge -->
+                <g class="orbit-icon icon-worker">
+                    <circle cx="0" cy="0" r="17" class="icon-bg" stroke="#3b82f6" stroke-width="1.4" stroke-opacity="0.7"/>
+                    <path d="M -7,3 Q -7,-5 0,-5 Q 7,-5 7,3 L 9,3 L -9,3 Z" fill="#3b82f6" fill-opacity="0.85"/>
+                </g>
+
+                <!-- Location Pin Badge -->
+                <g class="orbit-icon icon-location">
+                    <circle cx="0" cy="0" r="17" class="icon-bg" stroke="#f59e0b" stroke-width="1.4" stroke-opacity="0.7"/>
+                    <path d="M 0,-7 Q -4.5,-7 -4.5,-2.5 Q -4.5,2 0,7.5 Q 4.5,2 4.5,-2.5 Q 4.5,-7 0,-7 Z" fill="none" stroke="#f59e0b" stroke-width="1.4"/>
+                    <circle cx="0" cy="-2.5" r="1.5" fill="#f59e0b"/>
+                </g>
+
+                <!-- Home Service Badge -->
+                <g class="orbit-icon icon-tools">
+                    <circle cx="0" cy="0" r="17" class="icon-bg" stroke="#3b82f6" stroke-width="1.4" stroke-opacity="0.7"/>
+                    <path d="M -6,0 L 0,-6 L 6,0 L 6,6 L -6,6 Z" fill="none" stroke="#3b82f6" stroke-width="1.4" stroke-linejoin="round"/>
+                </g>
+            </g>
+
+            <!-- Data Flow Particles -->
+            <circle r="2.2" fill="#f59e0b" opacity="0.75">
+                <animateMotion dur="5s" repeatCount="indefinite"><mpath href="#path1"/></animateMotion>
+            </circle>
+            <circle r="2.2" fill="#3b82f6" opacity="0.75">
+                <animateMotion dur="6s" repeatCount="indefinite"><mpath href="#path2"/></animateMotion>
+            </circle>
+            <circle r="2.2" fill="#3b82f6" opacity="0.75">
+                <animateMotion dur="5.5s" repeatCount="indefinite"><mpath href="#path3"/></animateMotion>
+            </circle>
+            <circle r="2.2" fill="#f59e0b" opacity="0.75">
+                <animateMotion dur="6.5s" repeatCount="indefinite"><mpath href="#path4"/></animateMotion>
+            </circle>
         </svg>
+
+        <!-- Center Backdrop Vignette for Readability -->
+        <div class="hero-center-halo"></div>
         
         <div class="container parallax-layer">
             <h1 class="display-3 fw-bold mb-4">

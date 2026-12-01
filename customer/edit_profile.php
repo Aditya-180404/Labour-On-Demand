@@ -253,7 +253,7 @@ $user = $stmt->fetch();
                             <div class="row">
                                 <div class="col-md-6 mb-3">
                                     <label for="phone" class="form-label">Phone Number</label>
-                                    <input type="tel" class="form-control" id="phone" name="phone" value="<?php echo htmlspecialchars($user['phone']); ?>">
+                                    <input type="tel" class="form-control" id="phone" name="phone" value="<?php echo htmlspecialchars($user['phone'] ?? ''); ?>">
                                 </div>
                                 <div class="col-md-6 mb-3">
                                     <label for="new_password" class="form-label">New Password <small class="text-danger font-monospace">*Sensitive</small></label>
@@ -271,17 +271,17 @@ $user = $stmt->fetch();
 
                             <div class="mb-3">
                                 <label for="address" class="form-label">Detailed Address</label>
-                                <textarea class="form-control" id="address" name="address" rows="2"><?php echo htmlspecialchars($user['address_details']); ?></textarea>
+                                <textarea class="form-control" id="address" name="address" rows="2"><?php echo htmlspecialchars($user['address_details'] ?? ''); ?></textarea>
                             </div>
 
                             <div class="row">
                                 <div class="col-md-6 mb-3">
                                     <label for="pin_code" class="form-label">PIN Code</label>
-                                    <input type="text" class="form-control" id="pin_code" name="pin_code" value="<?php echo htmlspecialchars($user['pin_code']); ?>">
+                                    <input type="text" class="form-control" id="pin_code" name="pin_code" value="<?php echo htmlspecialchars($user['pin_code'] ?? ''); ?>">
                                 </div>
                                 <div class="col-md-6 mb-3">
                                     <label for="location" class="form-label">Area / Location</label>
-                                    <input type="text" class="form-control" id="location" name="location" value="<?php echo htmlspecialchars($user['location']); ?>">
+                                    <input type="text" class="form-control" id="location" name="location" value="<?php echo htmlspecialchars($user['location'] ?? ''); ?>">
                                 </div>
                             </div>
 

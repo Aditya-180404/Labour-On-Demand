@@ -65,5 +65,4 @@ try {
 }
 
 // BASE_URL is now deprecated in favor of $path_prefix in individual files for better portability.
-?>
 

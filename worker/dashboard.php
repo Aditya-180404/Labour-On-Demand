@@ -66,7 +66,7 @@ $stats = $count_stmt->fetch();
 $rating_stmt = $pdo->prepare("SELECT AVG(rating) as avg_rating, COUNT(*) as total_reviews FROM reviews WHERE worker_id = ?");
 $rating_stmt->execute([$worker_id]);
 $rating_stats = $rating_stmt->fetch();
-$avg_rating = round($rating_stats['avg_rating'], 1);
+$avg_rating = round((float)($rating_stats['avg_rating'] ?? 0), 1);
 $total_reviews = $rating_stats['total_reviews'];
 
 // Fetch next upcoming job
