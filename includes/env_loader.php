@@ -7,6 +7,23 @@
 if (!defined('EXECUTION_ALLOWED')) exit('Direct access not allowed.');
 
 function loadEnv($path) {
+    // Ensure container/process environment variables are promoted to constants even without .env
+    $app_keys = [
+        'DB_HOST', 'DB_NAME', 'DB_USER', 'DB_PASS',
+        'LIVE_DB_HOST', 'LIVE_DB_NAME', 'LIVE_DB_USER', 'LIVE_DB_PASS',
+        'CLOUDINARY_CLOUD_NAME', 'CLOUDINARY_API_KEY', 'CLOUDINARY_API_SECRET',
+        'RECAPTCHA_SECRET', 'OTP_SECRET_KEY',
+    ];
+    foreach ($app_keys as $key) {
+        $existing = getenv($key);
+        if ($existing !== false) {
+            if (!defined($key)) {
+                define($key, $existing);
+            }
+            $_ENV[$key] = $existing;
+        }
+    }
+
     if (!file_exists($path) || !is_readable($path)) {
         return false;
     }
@@ -25,6 +42,16 @@ function loadEnv($path) {
         // Strip surrounding quotes
         if (preg_match('/^"(.*)"$/', $value, $matches) || preg_match("/^'(.*)'$/", $value, $matches)) {
             $value = $matches[1];
+        }
+
+        // Preserve already-set process environment variables (e.g. Docker/container overrides)
+        $existing = getenv($name);
+        if ($existing !== false) {
+            if (!defined($name)) {
+                define($name, $existing);
+            }
+            $_ENV[$name] = $existing;
+            continue;
         }
 
         if (!defined($name)) {

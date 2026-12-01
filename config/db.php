@@ -4,9 +4,15 @@ if (!defined('EXECUTION_ALLOWED')) exit('Direct access not allowed.');
 // 1. Environment Detection
 $server_name = $_SERVER['SERVER_NAME'] ?? 'localhost';
 $is_local = in_array($server_name, ['localhost', '127.0.0.1', '::1']);
+$is_docker = (getenv('APP_ENV') === 'docker');
 
-// 2. Credential Selection (Prioritize .env, then local/live defaults)
-if ($is_local) {
+// 2. Credential Selection (Prioritize Docker env, then .env, then local/live defaults)
+if ($is_docker) {
+    $host     = getenv('DB_HOST') ?: 'db';
+    $db_name  = getenv('DB_NAME') ?: 'labour_on_demand';
+    $username = getenv('DB_USER') ?: 'root';
+    $password = (getenv('DB_PASS') !== false) ? getenv('DB_PASS') : '';
+} elseif ($is_local) {
     // Local Defaults
     $host     = defined('DB_HOST') ? DB_HOST : '127.0.0.1';
     $db_name  = defined('DB_NAME') ? DB_NAME : 'labour_on_demand';

@@ -1,0 +1,8 @@
+.git
+.env
+*.log
+*.txt
+cron/process_jobs.lock
+desktop.ini
+enable_opcache.ps1
+run_queue.bat

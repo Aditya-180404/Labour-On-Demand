@@ -1,0 +1,59 @@
+services:
+  db:
+    image: mariadb:10.11
+    restart: unless-stopped
+    environment:
+      MYSQL_DATABASE: labour_on_demand
+      MYSQL_USER: lod_user
+      MYSQL_PASSWORD: lod_password
+      MYSQL_ROOT_PASSWORD: root_password
+    volumes:
+      - db_data:/var/lib/mysql
+      - ./database.sql:/docker-entrypoint-initdb.d/01-database.sql:ro
+    healthcheck:
+      test: ["CMD", "healthcheck.sh", "--connect", "--innodb_initialized"]
+      interval: 5s
+      timeout: 5s
+      retries: 15
+
+  web:
+    build: .
+    restart: unless-stopped
+    ports:
+      - "8080:80"
+    depends_on:
+      db:
+        condition: service_healthy
+    env_file:
+      - path: .env
+        required: false
+    environment:
+      APP_ENV: docker
+      DB_HOST: db
+      DB_NAME: labour_on_demand
+      DB_USER: lod_user
+      DB_PASS: lod_password
+    volumes:
+      - uploads_data:/var/www/html/uploads
+
+  worker:
+    build: .
+    restart: unless-stopped
+    depends_on:
+      db:
+        condition: service_healthy
+    env_file:
+      - path: .env
+        required: false
+    environment:
+      APP_ENV: docker
+      DB_HOST: db
+      DB_NAME: labour_on_demand
+      DB_USER: lod_user
+      DB_PASS: lod_password
+    command: >
+      sh -c "while true; do php /var/www/html/cron/process_jobs.php; sleep 60; done"
+
+volumes:
+  db_data:
+  uploads_data:
